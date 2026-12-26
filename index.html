@@ -3,967 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>آلة حاسبة</title>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --card-border: #e2e5ea;
-      --border: #d5d9e0;
-      --fg: #111827;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --primary-fg: #ffffff;
-      --secondary: #eef0f4;
-      --secondary-fg: #1f2937;
-      --error: #dc2626;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --card-border: #334155;
-        --border: #475569;
-        --fg: #f8fafc;
-        --muted: #94a3b8;
-        --primary: #3b82f6;
-        --primary-fg: #ffffff;
-        --secondary: #283548;
-        --secondary-fg: #e2e8f0;
-        --error: #f87171;
-        --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-      }
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--card-border);
-      font-size: 12px;
-    }
-
-    .mode-switch {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--secondary);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--secondary-fg);
-      padding: 5px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 120ms ease, color 120ms ease;
-    }
-
-    .mode-btn.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--fg);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: border-color 120ms ease, opacity 120ms ease;
-    }
-
-    .pill-btn:hover {
-      opacity: 0.85;
-    }
-
-    .pill-btn.active {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .muted {
-      color: var(--muted);
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .display-box {
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--card-border);
-      background: var(--bg);
-    }
-
-    .display-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 20px;
-    }
-
-    .copy-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 0;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .copy-btn:hover {
-      color: var(--fg);
-    }
-
-    .expr-line {
-      font-size: 14px;
-      color: var(--muted);
-      overflow-x: auto;
-      white-space: nowrap;
-      text-align: right;
-      width: 100%;
-      scrollbar-width: none;
-    }
-
-    .main-display {
-      margin-top: 4px;
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1.2;
-      overflow-x: auto;
-      white-space: nowrap;
-      text-align: right;
-      scrollbar-width: none;
-    }
-
-    .preview-line {
-      font-size: 13px;
-      color: var(--muted);
-      text-align: right;
-      min-height: 18px;
-      margin-top: 2px;
-    }
-
-    .expr-line::-webkit-scrollbar,
-    .main-display::-webkit-scrollbar {
-      display: none;
-    }
-
-    .pad {
-      display: grid;
-      gap: 6px;
-    }
-
-    .std-pad {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .sci-pad {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    .calc-btn {
-      height: 50px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      background: var(--card);
-      color: var(--fg);
-      font-size: 18px;
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 80ms ease, filter 100ms ease, background-color 120ms ease;
-    }
-
-    .sci-pad .calc-btn {
-      height: 46px;
-      border-radius: 10px;
-      font-size: 15px;
-    }
-
-    .sci-pad .calc-btn.fn {
-      font-size: 12px;
-    }
-
-    .calc-btn:hover {
-      filter: brightness(0.94);
-    }
-
-    .calc-btn:active {
-      transform: scale(0.96);
-    }
-
-    .calc-btn.sec {
-      background: var(--secondary);
-      border-color: var(--border);
-    }
-
-    .calc-btn.op {
-      background: var(--secondary);
-      border-color: var(--border);
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 20px;
-    }
-
-    .sci-pad .calc-btn.op {
-      font-size: 17px;
-    }
-
-    .calc-btn.clear {
-      background: var(--secondary);
-      border-color: var(--border);
-      color: var(--error);
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .calc-btn.eq {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-fg);
-      font-weight: 700;
-      font-size: 22px;
-    }
-
-    .history-panel {
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      background: var(--bg);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 274px;
-    }
-
-    .history-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .clear-history {
-      border: none;
-      background: transparent;
-      color: var(--error);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .clear-history:hover {
-      text-decoration: underline;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      border-radius: 8px;
-      padding: 6px 10px;
-      text-align: right;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      color: var(--fg);
-    }
-
-    .history-item:hover {
-      background: var(--secondary);
-    }
-
-    .history-empty {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      padding: 72px 8px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+  <title>إدارة مخزن شيبسي</title>
+  <meta name="description" content="نظام إدارة مخزن شيبسي: الموظفين الإداريين، مشرفي التجزئة والجملة، المندوبين حسب التبعية، المخزون وحركة الصرف والوارد." />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <div class="top-bar">
-      <div class="mode-switch">
-        <button id="mode-std" type="button" class="mode-btn active">قياسية</button>
-        <button id="mode-sci" type="button" class="mode-btn">علمية</button>
+  <!-- Login View -->
+  <section id="login-view" class="login-screen" aria-label="تسجيل الدخول">
+    <div class="login-card">
+      <button id="login-theme-btn" type="button" class="btn-icon login-theme-btn" title="تبديل المظهر" aria-label="تبديل المظهر"></button>
+
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+        <h1 id="login-warehouse-title">إدارة مخزن شيبسي</h1>
+        <p>تسجيل الدخول إلى نظام المخزون والفرق الميدانية</p>
       </div>
 
-      <div class="top-actions">
-        <button id="angle-toggle" type="button" class="pill-btn hidden" title="تبديل وحدة الزوايا">درجة</button>
-        <button id="history-toggle" type="button" class="pill-btn">
-          <span>السجل</span>
-          <span id="history-count" class="muted mono">(0)</span>
+      <form id="login-form" class="login-form" autocomplete="on" novalidate>
+        <div id="login-error" class="alert alert-danger hidden" role="alert"></div>
+
+        <div class="field">
+          <label for="login-username">اسم المستخدم</label>
+          <input id="login-username" name="username" type="text" class="input" dir="auto"
+                 placeholder="أدخل اسم المستخدم" autocomplete="username" required />
+        </div>
+
+        <div class="field">
+          <label for="login-password">كلمة المرور</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" class="input" dir="ltr"
+                   placeholder="أدخل كلمة المرور" autocomplete="current-password" required />
+            <button id="login-pass-toggle" type="button" class="password-toggle" aria-label="إظهار أو إخفاء كلمة المرور"></button>
+          </div>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn-primary btn-block">
+          تسجيل الدخول
         </button>
+      </form>
+
+      <div class="login-footer">
+        تُحفظ البيانات محلياً في هذا المتصفح. يمكنك تصدير نسخة احتياطية من صفحة الإعدادات.
       </div>
     </div>
+  </section>
 
-    <section class="display-box">
-      <div class="display-meta">
-        <button id="copy-btn" type="button" class="copy-btn" title="نسخ النتيجة">نسخ</button>
-        <div id="expression" dir="ltr" class="expr-line mono"></div>
-      </div>
-      <div id="display" dir="ltr" class="main-display mono">0</div>
-      <div id="live-preview" dir="ltr" class="preview-line mono"></div>
-    </section>
+  <!-- Authenticated App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-    <div id="keypad-area" dir="ltr">
-      <div id="std-pad" class="pad std-pad">
-        <button data-action="clear" type="button" class="calc-btn clear">C</button>
-        <button data-action="backspace" type="button" class="calc-btn sec" aria-label="حذف">⌫</button>
-        <button data-value="%" type="button" class="calc-btn sec">%</button>
-        <button data-value="÷" type="button" class="calc-btn op">÷</button>
-
-        <button data-value="7" type="button" class="calc-btn mono">7</button>
-        <button data-value="8" type="button" class="calc-btn mono">8</button>
-        <button data-value="9" type="button" class="calc-btn mono">9</button>
-        <button data-value="×" type="button" class="calc-btn op">×</button>
-
-        <button data-value="4" type="button" class="calc-btn mono">4</button>
-        <button data-value="5" type="button" class="calc-btn mono">5</button>
-        <button data-value="6" type="button" class="calc-btn mono">6</button>
-        <button data-value="−" type="button" class="calc-btn op">−</button>
-
-        <button data-value="1" type="button" class="calc-btn mono">1</button>
-        <button data-value="2" type="button" class="calc-btn mono">2</button>
-        <button data-value="3" type="button" class="calc-btn mono">3</button>
-        <button data-value="+" type="button" class="calc-btn op">+</button>
-
-        <button data-action="negate" type="button" class="calc-btn">±</button>
-        <button data-value="0" type="button" class="calc-btn mono">0</button>
-        <button data-value="." type="button" class="calc-btn">.</button>
-        <button data-action="equals" type="button" class="calc-btn eq">=</button>
+    <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
+      <div class="sidebar-brand">
+        <div class="brand-mark sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <div id="sidebar-warehouse-name" class="sidebar-brand-name">مخزن شيبسي</div>
+          <div class="sidebar-brand-sub">إدارة المخزن والفرق</div>
+        </div>
       </div>
 
-      <div id="sci-pad" class="pad sci-pad hidden">
-        <button data-value="sin(" type="button" class="calc-btn sec fn">sin</button>
-        <button data-value="cos(" type="button" class="calc-btn sec fn">cos</button>
-        <button data-action="clear" type="button" class="calc-btn clear fn">C</button>
-        <button data-action="backspace" type="button" class="calc-btn sec" aria-label="حذف">⌫</button>
-        <button data-value="%" type="button" class="calc-btn sec fn">%</button>
-        <button data-value="÷" type="button" class="calc-btn op">÷</button>
+      <nav id="nav-list" class="nav-list" aria-label="أقسام النظام"></nav>
 
-        <button data-value="tan(" type="button" class="calc-btn sec fn">tan</button>
-        <button data-value="√(" type="button" class="calc-btn sec">√</button>
-        <button data-value="7" type="button" class="calc-btn mono">7</button>
-        <button data-value="8" type="button" class="calc-btn mono">8</button>
-        <button data-value="9" type="button" class="calc-btn mono">9</button>
-        <button data-value="×" type="button" class="calc-btn op">×</button>
-
-        <button data-value="ln(" type="button" class="calc-btn sec fn">ln</button>
-        <button data-value="log(" type="button" class="calc-btn sec fn">log</button>
-        <button data-value="4" type="button" class="calc-btn mono">4</button>
-        <button data-value="5" type="button" class="calc-btn mono">5</button>
-        <button data-value="6" type="button" class="calc-btn mono">6</button>
-        <button data-value="−" type="button" class="calc-btn op">−</button>
-
-        <button data-value="^" type="button" class="calc-btn sec fn">xʸ</button>
-        <button data-value="!" type="button" class="calc-btn sec fn">n!</button>
-        <button data-value="1" type="button" class="calc-btn mono">1</button>
-        <button data-value="2" type="button" class="calc-btn mono">2</button>
-        <button data-value="3" type="button" class="calc-btn mono">3</button>
-        <button data-value="+" type="button" class="calc-btn op">+</button>
-
-        <button data-value="(" type="button" class="calc-btn sec fn">(</button>
-        <button data-value=")" type="button" class="calc-btn sec fn">)</button>
-        <button data-value="π" type="button" class="calc-btn">π</button>
-        <button data-value="0" type="button" class="calc-btn mono">0</button>
-        <button data-value="." type="button" class="calc-btn">.</button>
-        <button data-action="equals" type="button" class="calc-btn eq">=</button>
+      <div class="sidebar-user">
+        <div class="user-chip">
+          <div id="sidebar-avatar" class="avatar">م</div>
+          <div class="user-chip-info">
+            <div id="sidebar-user-name" class="user-chip-name">—</div>
+            <div id="sidebar-user-role" class="user-chip-role">—</div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm btn-block"></button>
       </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button id="mobile-menu-btn" type="button" class="btn-icon mobile-menu-btn" aria-label="فتح القائمة"></button>
+          <h1 id="topbar-title" class="topbar-title">الإعدادات</h1>
+        </div>
+        <div class="topbar-actions">
+          <span id="topbar-role-badge" class="badge badge-neutral"></span>
+          <button id="topbar-theme-btn" type="button" class="btn-icon" title="تبديل المظهر" aria-label="تبديل المظهر"></button>
+        </div>
+      </header>
+
+      <main id="content-root" class="content" aria-live="polite"></main>
     </div>
+  </div>
 
-    <div id="history-panel" class="history-panel hidden">
-      <div class="history-head">
-        <strong>آخر العمليات الحسابية</strong>
-        <button id="clear-history" type="button" class="clear-history">مسح السجل</button>
-      </div>
-      <div id="history-list" class="history-list"></div>
-    </div>
-  </main>
+  <!-- Modal Container -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
 
-  <script>
-    (function () {
-      const exprEl = document.getElementById('expression');
-      const displayEl = document.getElementById('display');
-      const livePreviewEl = document.getElementById('live-preview');
-      const copyBtn = document.getElementById('copy-btn');
-      const modeStdBtn = document.getElementById('mode-std');
-      const modeSciBtn = document.getElementById('mode-sci');
-      const angleBtn = document.getElementById('angle-toggle');
-      const historyToggleBtn = document.getElementById('history-toggle');
-      const historyCountEl = document.getElementById('history-count');
-      const keypadArea = document.getElementById('keypad-area');
-      const stdPad = document.getElementById('std-pad');
-      const sciPad = document.getElementById('sci-pad');
-      const historyPanel = document.getElementById('history-panel');
-      const historyList = document.getElementById('history-list');
-      const clearHistoryBtn = document.getElementById('clear-history');
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-      let expr = '';
-      let lastResult = null;
-      let justEvaluated = false;
-      let isDegree = true;
-      let showHistory = false;
-      let history = [];
+  <!-- Hidden Backup File Input -->
+  <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
 
-      const OPERATORS = new Set(['+', '−', '×', '÷', '^']);
-      const FUNCS = ['sin(', 'cos(', 'tan(', '√(', 'ln(', 'log('];
-
-      function formatNumber(num) {
-        if (!Number.isFinite(num)) {
-          return Number.isNaN(num) ? 'خطأ' : '∞';
-        }
-        if (Math.abs(num) === 0) return '0';
-        const rounded = parseFloat(num.toPrecision(12));
-        if (Math.abs(rounded) >= 1e12 || (Math.abs(rounded) < 1e-7 && rounded !== 0)) {
-          return rounded.toExponential(6).replace(/\.?0+e/, 'e');
-        }
-        return String(rounded);
-      }
-
-      function factorial(n) {
-        if (n < 0 || !Number.isInteger(n) || n > 170) {
-          throw new Error('Invalid factorial');
-        }
-        let r = 1;
-        for (let i = 2; i <= n; i++) r *= i;
-        return r;
-      }
-
-      function tokenize(raw) {
-        const s = raw
-          .replace(/×/g, '*')
-          .replace(/÷/g, '/')
-          .replace(/−/g, '-')
-          .replace(/√/g, 'sqrt')
-          .replace(/π/g, 'pi')
-          .replace(/\s+/g, '');
-
-        const tokens = [];
-        let i = 0;
-        while (i < s.length) {
-          const ch = s[i];
-          if ((ch >= '0' && ch <= '9') || ch === '.') {
-            let num = '';
-            let dotCount = 0;
-            while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || s[i] === '.')) {
-              if (s[i] === '.') dotCount++;
-              if (dotCount > 1) throw new Error('Invalid number');
-              num += s[i++];
-            }
-            if (num === '.') throw new Error('Invalid number');
-            tokens.push({ type: 'num', value: parseFloat(num) });
-          } else if (/[a-zA-Z]/.test(ch)) {
-            let name = '';
-            while (i < s.length && /[a-zA-Z]/.test(s[i])) name += s[i++];
-            if (name === 'pi') {
-              tokens.push({ type: 'num', value: Math.PI });
-            } else if (name === 'e') {
-              tokens.push({ type: 'num', value: Math.E });
-            } else if (['sin', 'cos', 'tan', 'sqrt', 'ln', 'log'].includes(name)) {
-              tokens.push({ type: 'fn', value: name });
-            } else {
-              throw new Error('Unknown token');
-            }
-          } else if ('+-*/^()%!'.includes(ch)) {
-            tokens.push({ type: 'op', value: ch });
-            i++;
-          } else {
-            throw new Error('Unexpected character');
-          }
-        }
-
-        const expanded = [];
-        for (let j = 0; j < tokens.length; j++) {
-          const curr = tokens[j];
-          if (expanded.length > 0) {
-            const prev = expanded[expanded.length - 1];
-            const prevIsVal = prev.type === 'num' || (prev.type === 'op' && (prev.value === ')' || prev.value === '!' || prev.value === '%'));
-            const currStartsVal = curr.type === 'num' || curr.type === 'fn' || (curr.type === 'op' && curr.value === '(');
-            if (prevIsVal && currStartsVal) {
-              expanded.push({ type: 'op', value: '*' });
-            }
-          }
-          expanded.push(curr);
-        }
-        return expanded;
-      }
-
-      function evaluateExpression(raw) {
-        if (!raw.trim()) return null;
-        let balanced = raw;
-        let open = 0;
-        for (const c of balanced) {
-          if (c === '(') open++;
-          else if (c === ')') open--;
-        }
-        if (open > 0) balanced += ')'.repeat(open);
-
-        const tokens = tokenize(balanced);
-        let pos = 0;
-
-        const peek = () => tokens[pos] || null;
-        const consume = () => tokens[pos++];
-
-        function parseAddSub() {
-          let left = parseMulDiv();
-          while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
-            const op = consume().value;
-            const right = parseMulDiv();
-            left = op === '+' ? left + right : left - right;
-          }
-          return left;
-        }
-
-        function parseMulDiv() {
-          let left = parseUnary();
-          while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
-            const op = consume().value;
-            const right = parseUnary();
-            if (op === '/') {
-              if (right === 0) throw new Error('DIV_ZERO');
-              left = left / right;
-            } else {
-              left = left * right;
-            }
-          }
-          return left;
-        }
-
-        function parseUnary() {
-          if (peek() && peek().type === 'op' && peek().value === '+') {
-            consume();
-            return parseUnary();
-          }
-          if (peek() && peek().type === 'op' && peek().value === '-') {
-            consume();
-            return -parseUnary();
-          }
-          return parsePower();
-        }
-
-        function parsePower() {
-          const base = parsePostfix();
-          if (peek() && peek().type === 'op' && peek().value === '^') {
-            consume();
-            const exp = parseUnary();
-            return Math.pow(base, exp);
-          }
-          return base;
-        }
-
-        function parsePostfix() {
-          let val = parsePrimary();
-          while (peek() && peek().type === 'op' && (peek().value === '!' || peek().value === '%')) {
-            const op = consume().value;
-            val = op === '!' ? factorial(val) : val / 100;
-          }
-          return val;
-        }
-
-        function parsePrimary() {
-          const tok = peek();
-          if (!tok) throw new Error('Incomplete');
-          if (tok.type === 'num') {
-            consume();
-            return tok.value;
-          }
-          if (tok.type === 'fn') {
-            consume();
-            if (!peek() || peek().type !== 'op' || peek().value !== '(') {
-              throw new Error('Expected (');
-            }
-            consume();
-            const arg = parseAddSub();
-            if (!peek() || peek().type !== 'op' || peek().value !== ')') {
-              throw new Error('Expected )');
-            }
-            consume();
-            const rad = isDegree ? (arg * Math.PI) / 180 : arg;
-            switch (tok.value) {
-              case 'sin': return Math.abs(Math.sin(rad)) < 1e-15 ? 0 : Math.sin(rad);
-              case 'cos': return Math.abs(Math.cos(rad)) < 1e-15 ? 0 : Math.cos(rad);
-              case 'tan':
-                if (isDegree && Math.abs(((arg % 180) + 180) % 180 - 90) < 1e-10) {
-                  throw new Error('DOMAIN');
-                }
-                return Math.abs(Math.tan(rad)) < 1e-15 ? 0 : Math.tan(rad);
-              case 'sqrt':
-                if (arg < 0) throw new Error('DOMAIN');
-                return Math.sqrt(arg);
-              case 'ln':
-                if (arg <= 0) throw new Error('DOMAIN');
-                return Math.log(arg);
-              case 'log':
-                if (arg <= 0) throw new Error('DOMAIN');
-                return Math.log10(arg);
-            }
-          }
-          if (tok.type === 'op' && tok.value === '(') {
-            consume();
-            const inner = parseAddSub();
-            if (!peek() || peek().type !== 'op' || peek().value !== ')') {
-              throw new Error('Expected )');
-            }
-            consume();
-            return inner;
-          }
-          throw new Error('Unexpected token');
-        }
-
-        const result = parseAddSub();
-        if (pos < tokens.length) throw new Error('Trailing tokens');
-        if (!Number.isFinite(result)) throw new Error('OVERFLOW');
-        return result;
-      }
-
-      function render() {
-        exprEl.textContent = justEvaluated && lastResult !== null ? expr + ' =' : '';
-        if (justEvaluated && lastResult !== null) {
-          displayEl.textContent = formatNumber(lastResult);
-          livePreviewEl.textContent = '';
-        } else {
-          displayEl.textContent = expr || '0';
-          if (expr && /[+−×÷^%!√a-zπ]/.test(expr)) {
-            try {
-              const val = evaluateExpression(expr);
-              livePreviewEl.textContent = val !== null ? '= ' + formatNumber(val) : '';
-            } catch {
-              livePreviewEl.textContent = '';
-            }
-          } else {
-            livePreviewEl.textContent = '';
-          }
-        }
-        displayEl.scrollLeft = displayEl.scrollWidth;
-        exprEl.scrollLeft = exprEl.scrollWidth;
-        historyCountEl.textContent = `(${history.length})`;
-      }
-
-      function renderHistory() {
-        historyList.innerHTML = '';
-        if (history.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'history-empty';
-          empty.textContent = 'لا توجد عمليات محفوظة بعد';
-          historyList.appendChild(empty);
-          return;
-        }
-        history.forEach((item) => {
-          const row = document.createElement('button');
-          row.type = 'button';
-          row.dir = 'ltr';
-          row.className = 'history-item';
-          const ex = document.createElement('span');
-          ex.className = 'muted mono';
-          ex.style.fontSize = '12px';
-          ex.textContent = item.expr + ' =';
-          const res = document.createElement('span');
-          res.className = 'mono';
-          res.style.fontSize = '15px';
-          res.style.fontWeight = '700';
-          res.textContent = item.result;
-          row.appendChild(ex);
-          row.appendChild(res);
-          row.addEventListener('click', () => {
-            expr = item.result;
-            lastResult = null;
-            justEvaluated = false;
-            setHistoryVisible(false);
-            render();
-          });
-          historyList.appendChild(row);
-        });
-      }
-
-      function appendValue(val) {
-        if (justEvaluated) {
-          if (OPERATORS.has(val) || val === '%' || val === '!') {
-            expr = lastResult !== null ? formatNumber(lastResult) : '0';
-          } else {
-            expr = '';
-          }
-          justEvaluated = false;
-          lastResult = null;
-        }
-
-        const lastChar = expr.slice(-1);
-        if (OPERATORS.has(val)) {
-          if (!expr) {
-            if (val === '−') expr = '−';
-            else return;
-            render();
-            return;
-          }
-          if (OPERATORS.has(lastChar)) {
-            expr = expr.slice(0, -1) + val;
-            render();
-            return;
-          }
-          if (lastChar === '(' && val !== '−') return;
-        }
-
-        if (val === '.') {
-          const seg = expr.split(/[+−×÷^()%!]/).pop();
-          if (seg && seg.includes('.')) return;
-          if (!seg || expr === '' || OPERATORS.has(lastChar) || lastChar === '(') {
-            expr += '0.';
-            render();
-            return;
-          }
-        }
-
-        expr += val;
-        render();
-      }
-
-      function clearAll() {
-        expr = '';
-        lastResult = null;
-        justEvaluated = false;
-        render();
-      }
-
-      function backspace() {
-        if (justEvaluated) {
-          clearAll();
-          return;
-        }
-        for (const fn of FUNCS) {
-          if (expr.endsWith(fn)) {
-            expr = expr.slice(0, -fn.length);
-            render();
-            return;
-          }
-        }
-        expr = expr.slice(0, -1);
-        render();
-      }
-
-      function negate() {
-        if (justEvaluated && lastResult !== null) {
-          const negated = formatNumber(-lastResult);
-          expr = negated.startsWith('-') ? '−' + negated.slice(1) : negated;
-          lastResult = null;
-          justEvaluated = false;
-          render();
-          return;
-        }
-        if (!expr || expr === '0') {
-          expr = '−';
-          render();
-          return;
-        }
-        const match = expr.match(/(\d*\.?\d+)$/);
-        if (match) {
-          const num = match[1];
-          const startIdx = expr.length - num.length;
-          const prevChar = startIdx > 0 ? expr[startIdx - 1] : '';
-          const prevPrevChar = startIdx > 1 ? expr[startIdx - 2] : '';
-          if (prevChar === '−' && (!prevPrevChar || OPERATORS.has(prevPrevChar) || prevPrevChar === '(')) {
-            expr = expr.slice(0, startIdx - 1) + num;
-          } else {
-            expr = expr.slice(0, startIdx) + '−' + num;
-          }
-        } else {
-          expr = expr.startsWith('−') ? expr.slice(1) : '−' + expr;
-        }
-        render();
-      }
-
-      function evaluate() {
-        if (!expr) return;
-        try {
-          const val = evaluateExpression(expr);
-          if (val === null) return;
-          const formatted = formatNumber(val);
-          if (formatted !== expr) {
-            history.unshift({ expr, result: formatted });
-            if (history.length > 20) history.pop();
-          }
-          lastResult = val;
-          justEvaluated = true;
-          render();
-          if (showHistory) renderHistory();
-        } catch (err) {
-          exprEl.textContent = expr;
-          displayEl.textContent = err && err.message === 'DIV_ZERO' ? 'لا يمكن القسمة على صفر' : 'خطأ في العملية';
-          livePreviewEl.textContent = '';
-          justEvaluated = true;
-          lastResult = null;
-        }
-      }
-
-      function setMode(scientific) {
-        if (scientific) {
-          stdPad.classList.add('hidden');
-          sciPad.classList.remove('hidden');
-          angleBtn.classList.remove('hidden');
-          modeSciBtn.classList.add('active');
-          modeStdBtn.classList.remove('active');
-        } else {
-          sciPad.classList.add('hidden');
-          stdPad.classList.remove('hidden');
-          angleBtn.classList.add('hidden');
-          modeStdBtn.classList.add('active');
-          modeSciBtn.classList.remove('active');
-        }
-        setHistoryVisible(false);
-      }
-
-      function setHistoryVisible(visible) {
-        showHistory = visible;
-        if (visible) {
-          keypadArea.classList.add('hidden');
-          historyPanel.classList.remove('hidden');
-          historyToggleBtn.classList.add('active');
-          renderHistory();
-        } else {
-          historyPanel.classList.add('hidden');
-          keypadArea.classList.remove('hidden');
-          historyToggleBtn.classList.remove('active');
-        }
-      }
-
-      document.querySelectorAll('.calc-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const action = btn.getAttribute('data-action');
-          const value = btn.getAttribute('data-value');
-          if (action === 'clear') clearAll();
-          else if (action === 'backspace') backspace();
-          else if (action === 'negate') negate();
-          else if (action === 'equals') evaluate();
-          else if (value !== null) appendValue(value);
-        });
-      });
-
-      modeStdBtn.addEventListener('click', () => setMode(false));
-      modeSciBtn.addEventListener('click', () => setMode(true));
-
-      angleBtn.addEventListener('click', () => {
-        isDegree = !isDegree;
-        angleBtn.textContent = isDegree ? 'درجة' : 'راديان';
-        render();
-      });
-
-      historyToggleBtn.addEventListener('click', () => setHistoryVisible(!showHistory));
-
-      clearHistoryBtn.addEventListener('click', () => {
-        history = [];
-        renderHistory();
-        render();
-      });
-
-      copyBtn.addEventListener('click', async () => {
-        const text = displayEl.textContent.trim();
-        try {
-          await navigator.clipboard.writeText(text);
-          copyBtn.textContent = 'تم النسخ';
-        } catch {
-          copyBtn.textContent = 'تعذر النسخ';
-        }
-        setTimeout(() => {
-          copyBtn.textContent = 'نسخ';
-        }, 1200);
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        const k = e.key;
-        if (k >= '0' && k <= '9') appendValue(k);
-        else if (k === '.') appendValue('.');
-        else if (k === '+') appendValue('+');
-        else if (k === '-') appendValue('−');
-        else if (k === '*') appendValue('×');
-        else if (k === '/') { e.preventDefault(); appendValue('÷'); }
-        else if (k === '^') appendValue('^');
-        else if (k === '%') appendValue('%');
-        else if (k === '!') appendValue('!');
-        else if (k === '(' || k === ')') appendValue(k);
-        else if (k === 'Enter' || k === '=') { e.preventDefault(); evaluate(); }
-        else if (k === 'Backspace') backspace();
-        else if (k === 'Escape' || k === 'Delete') clearAll();
-      });
-
-      render();
-    })();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
