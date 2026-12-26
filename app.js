@@ -536,7 +536,7 @@
 
             <div class="field">
               <label for="emp-username">اسم المستخدم (للدخول) *</label>
-              <input id="emp-username" class="input" type="text" dir="ltr" placeholder="مثال: ahmed_sup" value="${escapeHtml(editing?.username || '')}" required />
+              <input id="emp-username" class="input" type="text" dir="ltr" placeholder="ahmed_sup" value="${escapeHtml(editing?.username || '')}" required />
             </div>
 
             <div class="field">
